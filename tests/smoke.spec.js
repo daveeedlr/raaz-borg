@@ -1,6 +1,11 @@
 const { test, expect } = require('@playwright/test');
 const { captureRuntimeErrors, assertNoRuntimeErrors, assertLocalAssetsAndLinks, assertResponsive } = require('./helpers');
 
+// External webfonts are optional; application mocks must not depend on their availability.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
+});
+
 test('site navigation, local assets, and internal links stay healthy', async ({ page }) => {
   const errors = captureRuntimeErrors(page);
   await page.goto('/');
@@ -41,7 +46,7 @@ test('Grand Prix filter handles unverified editions and restores the full roster
   await assertNoRuntimeErrors(errors);
 });
 
-test('fighter page fits a mobile viewport', async ({ page }) => {
+test('fighter page fits a mobile viewport', { tag: '@mobile-safari' }, async ({ page }) => {
   await assertResponsive(page, '/fighters.html');
   await expect(page.locator('.realm-roster-grid')).toBeVisible();
 });
@@ -74,7 +79,7 @@ test('shop product lightbox still opens and closes', async ({ page }) => {
   await assertNoRuntimeErrors(errors);
 });
 
-test('Spanish-first realm map, English links and saved preference work on mobile', async ({ page }) => {
+test('Spanish-first realm map, English links and saved preference work on mobile', { tag: '@mobile-safari' }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
@@ -109,7 +114,7 @@ test('Spanish-first realm map, English links and saved preference work on mobile
   await expect(page.locator('#gpArchiveOverlay')).toBeVisible();
 });
 
-test('athletes sign in, apply, open their private realm, and see grey empty fight stats', async ({page}) => {
+test('athletes sign in, apply, open their private realm, and see grey empty fight stats', { tag: '@mobile-safari' }, async ({page}) => {
   const id = '00000000-0000-4000-8000-000000000001';
   const user = {id, email:'test@example.invalid', email_confirmed_at:new Date().toISOString(), aud:'authenticated', role:'authenticated', app_metadata:{}, user_metadata:{}, identities:[]};
   const jwtPart = value => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -353,7 +358,7 @@ test('each enlist link prefills the belt and realm shown on that card', async ({
   await expect(page.locator('#belt-assigned')).toBeHidden();
 });
 
-test('a visitor can find a belt on mobile and carry it into an inquiry', async ({ page }) => {
+test('a visitor can find a belt on mobile and carry it into an inquiry', { tag: '@mobile-safari' }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?lang=es#reinos');
   const finder = page.locator('#belt-finder');
@@ -375,7 +380,7 @@ test('a visitor can find a belt on mobile and carry it into an inquiry', async (
   await expect(page.locator('#interest')).toHaveValue('lab');
 });
 
-test('spectators and streetwear shoppers can follow their own paths on mobile', async ({ page }) => {
+test('spectators and streetwear shoppers can follow their own paths on mobile', { tag: '@mobile-safari' }, async ({ page }) => {
   await assertResponsive(page, '/?lang=es');
   const trailer = page.locator('.show-film video');
   await expect(trailer).toHaveAttribute('controls', '');
@@ -488,7 +493,7 @@ test('the application restores belt and GP or Lab interest together', async ({ p
   await expect(page.locator('#belt-realm')).toHaveText('Oxide Overdrive');
 });
 
-test('new athletes see clear account creation and existing members can switch to sign in', async ({ page }) => {
+test('new athletes see clear account creation and existing members can switch to sign in', { tag: '@mobile-safari' }, async ({ page }) => {
   await page.goto('/competir.html?lang=es&belt=blue&interest=gp');
   await expect(page.locator('#auth-create')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#primary-auth')).toHaveText('Crear cuenta');
@@ -580,7 +585,7 @@ test('expanded athlete profile keeps typed values and shows selected measurement
 });
 
 
-test('roster members clicking Compete go to their portal without repeating fighter details', async ({page}) => {
+test('roster members clicking Compete go to their portal without repeating fighter details', { tag: '@mobile-safari' }, async ({page}) => {
   const id='00000000-0000-4000-8000-000000000091';
   const user={id,email:'roster@example.invalid',aud:'authenticated',role:'authenticated',identities:[]};
   const jwtPart=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -625,7 +630,7 @@ test('roster members clicking Compete go to their portal without repeating fight
   await expect(page.locator('#priorCompeted')).toHaveText('—');
 });
 
-test('roster screen never flashes while checking an authenticated returning fighter', async ({page}) => {
+test('roster screen never flashes while checking an authenticated returning fighter', { tag: '@mobile-safari' }, async ({page}) => {
   const id='00000000-0000-4000-8000-000000000081';
   const user={id,email:'existing@example.invalid',aud:'authenticated',role:'authenticated',identities:[]};
   const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -680,7 +685,7 @@ test('roster screen never flashes while checking an authenticated returning figh
   } finally { releaseLookup(); }
 });
 
-test('visitors without a session see the roster form after authentication check', async ({page})=>{
+test('visitors without a session see the roster form after authentication check', { tag: '@mobile-safari' }, async ({page})=>{
   await page.goto('/competir.html?lang=en');
   await expect(page.locator('#roster-gate')).toBeHidden();
   await expect(page.getByRole('heading',{name:'Join the fighter roster'})).toBeVisible();
@@ -745,7 +750,7 @@ test('private portal updates self-reported totals without changing fight-by-figh
 });
 
 
-test('private fighter photo uploads to the owner folder and can be removed from the portal', async ({page}) => {
+test('private fighter photo uploads to the owner folder and can be removed from the portal', { tag: '@mobile-safari' }, async ({page}) => {
   const id='00000000-0000-4000-8000-000000000095';
   const user={id,email:'photo@example.invalid',aud:'authenticated',role:'authenticated',identities:[]};
   const jwtPart=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -916,7 +921,7 @@ test('fighter sees a manual team receipt confirmation in the private portal', as
   await expect(page.locator('#winPercentage')).toHaveText('—');
 });
 
-test('athlete notification language follows saved account preference across sessions', async ({page})=>{
+test('athlete notification language follows saved account preference across sessions', { tag: '@mobile-safari' }, async ({page})=>{
   const id='00000000-0000-4000-8000-000000000111';
   const user={id,email:'language@example.invalid',aud:'authenticated',role:'authenticated',identities:[]};
   const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -966,7 +971,7 @@ test('athlete notification language follows saved account preference across sess
   expect(saved).toEqual(['es']); // Restoring a saved preference does not overwrite it.
 });
 
-test('new athlete signup sends the selected notification language in Auth metadata', async ({page})=>{
+test('new athlete signup sends the selected notification language in Auth metadata', { tag: '@mobile-safari' }, async ({page})=>{
   let signupBody=null;
   await page.route('https://*.supabase.co/**',async route=>{
     const path=new URL(route.request().url()).pathname;
