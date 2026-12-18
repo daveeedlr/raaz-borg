@@ -92,11 +92,25 @@
 
 /* scroll reveal */
 (function () {
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
-    { threshold: 0.12 }
-  );
-  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  if (!("IntersectionObserver" in window) || typeof IntersectionObserver !== "function") return;
+  const elements = document.querySelectorAll(".reveal");
+  try {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove("reveal-pending");
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    elements.forEach(el => {
+      io.observe(el);
+      el.classList.add("reveal-pending");
+    });
+  } catch {
+    elements.forEach(el => el.classList.remove("reveal-pending"));
+  }
 })();
 
 /* typed system line */
@@ -437,13 +451,14 @@
     }, 0);
     const index = Math.max(0, Math.min(cards.length - 1, current + direction));
     const left = cards[index].offsetLeft - firstLeft;
-    deck.scrollTo({ left, behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    deck.scrollTo({ left, behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 
   previous.addEventListener("click", () => moveCard(-1));
   next.addEventListener("click", () => moveCard(1));
   deck.addEventListener("scroll", updatePager, { passive:true });
-  new ResizeObserver(updatePager).observe(deck);
+  if (typeof ResizeObserver === "function") new ResizeObserver(updatePager).observe(deck);
+  else window.addEventListener("resize", updatePager);
   pager.hidden = false;
   updatePager();
 })();
