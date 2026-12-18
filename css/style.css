@@ -228,7 +228,9 @@ to { transform:translateX(-50%) }
 .sec-head .kicker.cy { color:var(--cyan) }
 .sec-head .kicker.vio { color:var(--violet) }
 /* reveal on scroll */
-.reveal { opacity:0; transform:translateY(36px); transition:opacity .7s ease,transform .7s ease }
+.reveal { transition:opacity .7s ease,transform .7s ease }
+/* Content stays visible if JavaScript or IntersectionObserver is unavailable. */
+.reveal.reveal-pending { opacity:0; transform:translateY(36px) }
 .reveal.in { opacity:1; transform:none }
 .reveal-d1 { transition-delay:.1s }
 .reveal-d2 { transition-delay:.2s }
@@ -997,7 +999,7 @@ body:has(dialog[open]) { overflow:hidden }
 .nav-right .nav-cta { display:inline-flex; align-items:center }
 @media(max-width:1040px) { .nav-links a { display:flex } }
 @media(prefers-reduced-motion:reduce) {
-  .reveal { opacity:1; transform:none; transition:none }
+  .reveal, .reveal.reveal-pending { opacity:1; transform:none; transition:none }
   .f-card .f-photo img, .f-card .corner, .lab-play, .p-photo img { transition:none }
   .f-card:hover .f-photo img, .f-card:focus-visible .f-photo img, .p-card:hover .p-photo img { transform:none }
 }
